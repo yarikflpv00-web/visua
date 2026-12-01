@@ -1,0 +1,18 @@
+{
+  "required": true,
+  "package": "com.darkneon.ui.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "minVersion": "0.8",
+  "mixins": [
+    "LevelAccessor",
+    "ServerLevelMixin"
+  ],
+  "client": [
+    "AtmosphericFogEnvironmentMixin",
+    "LightTextureMixin",
+    "RenderPipelinesAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

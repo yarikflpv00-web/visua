@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "darkneonui",
+  "version": "${version}",
+  "name": "DarkNeon UI",
+  "description": "Dark neon theme for menus and HUD: animated neon panorama, glowing buttons, panels and bars. Client-side.",
+  "authors": [
+    "DarkNeon"
+  ],
+  "license": "MIT",
+  "icon": "assets/darkneonui/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.darkneon.ui.DarkNeonUiClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.0",
+    "minecraft": "~1.21.11"
+  },
+  "mixins": [
+    "darkneonui.mixins.json"
+  ]
+}
