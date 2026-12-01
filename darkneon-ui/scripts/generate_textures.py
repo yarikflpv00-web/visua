@@ -429,6 +429,59 @@ def gen_icon():
     print("wrote assets/darkneonui/icon.png")
 
 
+
+def gen_weather():
+    def rain_tex():
+        img = Image.new("RGBA", (64, 256), (0, 0, 0, 0))
+        px = img.load()
+        rnd = random.Random(777)
+        cols = [2, 7, 11, 17, 22, 28, 33, 39, 44, 50, 55, 61]
+        for cx in cols:
+            x0 = cx + rnd.choice((0, 1))
+            width = 2 if rnd.random() < 0.3 else 1
+            y = rnd.randint(-40, 0)
+            while y < 256:
+                seg = rnd.randint(40, 140)
+                peak = rnd.randint(70, 165)
+                tail = rnd.randint(0, max(0, seg - 10))
+                for yy in range(seg):
+                    yv = y + yy
+                    if 0 <= yv < 256:
+                        t = yy / max(1, seg - 1)
+                        a = peak * min(1.0, t / 0.25) * (1.0 - 0.75 * max(0.0, (t - 0.55) / 0.45))
+                        for xx in range(width):
+                            xi = (x0 + xx) % 64
+                            r, g, b, oa = px[xi, yv]
+                            na = min(255, round(max(oa, a)))
+                            tint = rnd.choice((0, 4, 10))
+                            px[xi, yv] = (min(255, 210 + tint), min(255, 230 + tint // 2), 255, na)
+                y += seg + rnd.randint(2, 24)
+        return img
+
+    def snow_tex():
+        img = Image.new("RGBA", (64, 256), (0, 0, 0, 0))
+        rnd = random.Random(555)
+        for _ in range(240):
+            x = rnd.randrange(64)
+            y = rnd.randrange(256)
+            size = rnd.choice((1, 1, 2, 2, 3))
+            a = rnd.randint(120, 225)
+            c = rnd.choice(((255, 255, 255), (230, 245, 255), (215, 235, 255)))
+            for dx in range(-size, size + 1):
+                for dy in range(-size, size + 1):
+                    d = (dx * dx + dy * dy) ** 0.5
+                    if d <= size:
+                        k = 1.0 - d / (size + 0.5)
+                        px = img.load()
+                        xi, yi = (x + dx) % 64, (y + dy) % 256
+                        r, g, b, oa = px[xi, yi]
+                        na = min(255, round(max(oa, a * k)))
+                        px[xi, yi] = (c[0], c[1], c[2], na)
+        return img
+
+    save(rain_tex(), "../environment/rain.png")
+    save(snow_tex(), "../environment/snow.png")
+
 def main():
     gen_buttons()
     gen_sliders()
@@ -438,6 +491,7 @@ def main():
     gen_tabs()
     gen_hud_recolors()
     gen_hearts()
+    gen_weather()
     gen_boss_bar()
     gen_misc_icons()
     gen_icon()
