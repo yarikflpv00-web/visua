@@ -9,6 +9,7 @@
   ],
   "client": [
     "AtmosphericFogEnvironmentMixin",
+    "LightTextureMixin",
     "RenderPipelinesAccessor"
   ],
   "injectors": {
