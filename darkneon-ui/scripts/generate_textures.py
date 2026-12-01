@@ -301,71 +301,6 @@ def gen_tabs():
         copy_vanilla_mcmeta("sprites/widget/%s.png" % name)
 
 
-def gen_menu_backgrounds():
-    def tile(size, base, noise, seed, accent_chance=0.02):
-        img = Image.new("RGBA", size)
-        px = img.load()
-        rnd = random.Random(seed)
-        for y in range(size[1]):
-            c0 = lerp(base, tuple(round(v * 0.8) for v in base), y / max(1, size[1] - 1))
-            for x in range(size[0]):
-                n = rnd.randint(-noise, noise)
-                c = (max(0, c0[0] + n), max(0, c0[1] + n), max(0, c0[2] + n))
-                if rnd.random() < accent_chance:
-                    c = lerp(c, CYAN, 0.18)
-                px[x, y] = (c[0], c[1], c[2], 255)
-        return img
-
-    save(tile((16, 16), (9, 12, 20), 3, 11), "menu_background.png")
-    save(tile((16, 16), (13, 17, 29), 3, 22), "menu_list_background.png")
-    save(tile((16, 16), (12, 16, 28), 3, 33), "tab_header_background.png")
-    save(tile((16, 16), (7, 9, 16), 2, 44), "inworld_menu_background.png")
-    save(tile((16, 16), (10, 13, 23), 2, 55), "inworld_menu_list_background.png")
-
-    for name, src_alpha in (
-        ("inworld_menu_background.png", "inworld_menu_background.png"),
-        ("inworld_menu_list_background.png", "inworld_menu_list_background.png"),
-    ):
-        vanilla = load_ref(src_alpha)
-        alphas = {vanilla.getpixel((x, y))[3] for y in range(vanilla.height) for x in range(vanilla.width)}
-        a = min(alphas)
-        if a < 255:
-            img = Image.open(os.path.join(OUT, name))
-            px = img.load()
-            for y in range(img.height):
-                for x in range(img.width):
-                    r, g, b, _ = px[x, y]
-                    px[x, y] = (r, g, b, a)
-            img.save(os.path.join(OUT, name))
-            print("alpha applied", name, a)
-
-    demo = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    px = demo.load()
-    for y in range(256):
-        t = y / 255.0
-        c = lerp3((5, 7, 14), (10, 14, 28), math.sin(t * math.pi))
-        for x in range(256):
-            d = math.hypot(x - 128, y - 128) / 181.0
-            k = max(0.0, 1.0 - d) ** 2
-            px[x, y] = (round(c[0] * (0.4 + 0.6 * k)), round(c[1] * (0.4 + 0.6 * k)), round(c[2] * (0.4 + 0.6 * k)), 255)
-    save(demo, "demo_background.png")
-
-    for name, color, peak in (
-        ("header_separator.png", CYAN, 230),
-        ("footer_separator.png", MAGENTA, 150),
-        ("inworld_header_separator.png", CYAN, 200),
-        ("inworld_footer_separator.png", MAGENTA, 120),
-    ):
-        img = Image.new("RGBA", (32, 2), (0, 0, 0, 0))
-        px = img.load()
-        for x in range(32):
-            t = 1.0 - abs(x - 15.5) / 16.0
-            a = round(peak * (0.35 + 0.65 * t))
-            px[x, 0] = (color[0], color[1], color[2], a)
-            px[x, 1] = (color[0], color[1], color[2], a // 4)
-        save(img, name)
-
-
 def gen_hud_recolors():
     specs = (
         ("sprites/hud/hotbar.png", (8, 11, 20), (60, 200, 220), 2.0, 0.0, 1.0),
@@ -474,80 +409,6 @@ def gen_misc_icons():
             save(lum_map(load_ref(rel), (8, 10, 18), (0, 200, 220), 2.2), rel)
 
 
-def gen_panorama():
-    W, H = 512, 256
-    STRIP = W * 6
-    horizon = 168
-    rnd = random.Random(4242)
-    strip = Image.new("RGBA", (STRIP, H))
-    px = strip.load()
-
-    for x in range(STRIP):
-        for y in range(H):
-            if y < horizon:
-                t = y / horizon
-                r, g, b = lerp3((4, 6, 14), (10, 16, 38), t)
-            else:
-                t = (y - horizon) / (H - horizon)
-                r, g, b = lerp3((7, 9, 18), (3, 4, 9), min(1.0, t * 1.6))
-            px[x, y] = (round(r), round(g), round(b), 255)
-
-    def add(x, y, color, amount):
-        xi = x % STRIP
-        if 0 <= y < H:
-            r, g, b, a = px[xi, y]
-            px[xi, y] = (
-                min(255, round(r + color[0] * amount)),
-                min(255, round(g + color[1] * amount)),
-                min(255, round(b + color[2] * amount)),
-                255,
-            )
-
-    for cx, cy, rad, color in ((400, 60, 150, (90, 20, 140)), (1400, 80, 180, (0, 90, 120)), (2450, 55, 160, (150, 20, 110)), (2900, 90, 130, (60, 30, 150))):
-        for x in range(cx - rad, cx + rad):
-            for y in range(max(0, cy - rad), min(horizon, cy + rad)):
-                d = math.hypot(x - cx, y - cy) / rad
-                if d < 1.0:
-                    add(x, y, color, (1.0 - d) ** 2 * 0.55)
-
-    for _ in range(420):
-        x = rnd.randrange(STRIP)
-        y = rnd.randrange(0, horizon - 10)
-        b = rnd.uniform(0.35, 1.0)
-        c = (b, b, b) if rnd.random() < 0.7 else (0.4 * b, 0.9 * b, b)
-        add(x, y, (c[0] * 255, c[1] * 255, c[2] * 255), 1.0)
-        if rnd.random() < 0.08:
-            add(x, y + 1, (c[0] * 120, c[1] * 120, c[2] * 120), 0.6)
-
-    for x in range(STRIP):
-        add(x, horizon, (0, 240, 255), 0.9)
-        add(x, horizon - 1, (0, 240, 255), 0.45)
-        add(x, horizon + 2, (255, 46, 196), 0.55)
-        add(x, horizon + 3, (255, 46, 196), 0.25)
-
-    for gx in range(0, STRIP, 128):
-        depth_fade = None
-        for y in range(horizon + 6, H, 2):
-            t = (y - horizon) / (H - horizon)
-            a = 0.35 * (1.0 - t) ** 1.5
-            add(gx, y, (0, 200, 230), a * 0.8)
-    gy = horizon + 6
-    k = 1.0
-    while gy < H:
-        for x in range(STRIP):
-            add(x, gy, (0, 200, 230), 0.16 * (1.0 - (gy - horizon) / (H - horizon)))
-        gy += int(4 * k ** 1.7) + 2
-        k += 1.0
-
-    for i in range(6):
-        save(strip.crop((i * W, 0, (i + 1) * W, H)), "title/background/panorama_%d.png" % i)
-    shutil.copy(
-        os.path.join(REF, "title/background/panorama_overlay.png"),
-        os.path.join(OUT, "title/background/panorama_overlay.png"),
-    )
-    print("wrote title/background/panorama_overlay.png (vanilla copy)")
-
-
 def gen_icon():
     heart = load_ref("sprites/hud/heart/full.png")
     size = 128
@@ -575,12 +436,10 @@ def main():
     gen_checkboxes()
     gen_scroller()
     gen_tabs()
-    gen_menu_backgrounds()
     gen_hud_recolors()
     gen_hearts()
     gen_boss_bar()
     gen_misc_icons()
-    gen_panorama()
     gen_icon()
     print("done")
 
