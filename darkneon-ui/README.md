@@ -20,7 +20,7 @@
 ## Установка
 
 1. Установи [Fabric Loader](https://fabricmc.net/use/) для 1.21.11.
-2. Положи `build/libs/darkneon-ui-1.0.0.jar` в папку `mods`.
+2. Положи `build/libs/darkneon-ui-1.0.1.jar` в папку `mods`.
 3. Fabric API не обязателен (мод работает и без него), но конфликтов не вызывает.
 
 ## Сборка из исходников
