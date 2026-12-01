@@ -4,7 +4,16 @@
 
 ## Что меняется
 
-### Погода (реалистичная)
+### Векторный шрифт (MSDF, свой шейдерный рендер)
+
+В моде — собственный векторный рендер текста:
+- **MSDF-атлас** (multi-channel signed distance field) сгенерирован из шрифта JetBrains Mono (латиница + кириллица) скриптом `scripts/generate_msdf_font.py` (fontTools + numpy, edge coloring, non-zero winding).
+- **Кастомные GLSL-шейдеры** `assets/darkneonui/shaders/msdf_text.vsh` / `msdf_text.fsh` — свой `RenderPipeline` `pipeline/darkneon_msdf_text` (vertex format `POSITION_TEX_COLOR`, GLSL 330): фрагментный шейдер берёт медиану трёх каналов SDF и даёт идеально гладкие края при любом масштабе и gui-scale (автоматический AA через `dFdx/dFdy`).
+- **HUD-оверлей** — неоновая плашка «DARKNEON MSDF» + FPS в левом нижнем углу, рисуется этим рендером через `GuiGraphics.blit(customPipeline, ...)`.
+
+Превью растеризации из атласа: `docs/msdf_preview.png`.
+
+## Погода (реалистичная)
 - **Красивый дождь и снег** — мягкие струи с градиентом прозрачности, объёмные снежинки.
 - **Дождевой туман** — во время дождя видимость плавно падает, в грозу темнее и гуще.
 - **Тёмное небо в грозу** — туман и небо затемняются в зависимости от силы дождя/грозы.
@@ -20,7 +29,7 @@
 ## Установка
 
 1. Установи [Fabric Loader](https://fabricmc.net/use/) для 1.21.11.
-2. Положи `build/libs/darkneon-ui-1.0.1.jar` в папку `mods`.
+2. Положи `darkneon-ui/darkneon-ui-1.1.0.jar` в папку `mods`.
 3. Fabric API не обязателен (мод работает и без него), но конфликтов не вызывает.
 
 ## Сборка из исходников
